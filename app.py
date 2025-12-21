@@ -134,14 +134,15 @@ def execute_query(sql):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
-        if "DROP" in sql.upper() or "DELETE" in sql.upper() or "UPDATE" in sql.upper():
-            return "Error: Read-only access."
+        if "DROP" in sql.upper() or "DELETE" in sql.upper() or "UPDATE" in sql.upper() or "INSERT" in sql.upper():
+            return None,None
         cursor.execute(sql)
         columns = [description[0] for description in cursor.description]
         results = cursor.fetchall()
         return columns, results
     except sqlite3.Error as e:
-        return None, f"SQL Error: {e}"
+        print(f"SQL Error: {e}")
+        return None,None
     finally:
         conn.close()
 
@@ -174,26 +175,20 @@ def start_chat():
         # print(sql)
 
         columns, data = execute_query(sql)
-
-        output = []
-        if data is None:
-            output.append(f"Error: {columns}")
-        elif not data:
-            output.append("No results found.")
+        if not data:
+            print("Error: Read-only access! Please Provide Valid Query")
         else:
-            output.append("-" * 30)
-            output.append(" | ".join(columns))
-            output.append("-" * 30)
+            output = ["-" * 30, " | ".join(columns), "-" * 30]
             for row in data:
                 output.append(" | ".join(map(str, row)))
 
-        output_str=  "\n".join(output)
-        # print("...Generating Response...")
+            output_str=  "\n".join(output)
+            # print("...Generating Response...")
 
 
-        final_response = generate_response_with_ai(query, output_str)
-        print("AI Response:")
-        print(final_response)
+            final_response = generate_response_with_ai(query, output_str)
+            print("AI Response:")
+            print(final_response)
 
 
 if __name__ == "__main__":
