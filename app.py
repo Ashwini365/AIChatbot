@@ -150,45 +150,50 @@ def execute_query(sql):
 
 def start_chat():
     print("--- Secure AI Alert Chatbot ---")
-    username = input("Login (Enter username 'admin', 'pm_1', or 'pm_2'): ")
-    user = login(username)
-    if not user:
-        print("User not found.")
-        return
-
-    allowed_ids = get_allowed_project_ids(user)
-    print(f"\nWelcome, {user['username']} ({user['role']}).")
-    if user['role'] == 'pm':
-        print(f"Authorized Project IDs: {allowed_ids}")
-    else:
-        print("Authorized: FULL ACCESS")
 
     while True:
-        query = input("\nAsk about alerts: ")
-        if query.lower() in ['exit', 'quit']:
+        username = input("Login (Enter username 'admin', 'pm_1', or 'pm_2'): ")
+        user = login(username)
+        if username.lower() in ['exit', 'quit']:
             break
+        if not user:
+            print("User not found, Please Provide Valid User")
+            continue
 
-        print("...Thinking (Generating SQL)...")
-        sql = generate_sql_with_ai(query, allowed_ids)
-
-        # print("Query Generated:")
-        # print(sql)
-
-        columns, data = execute_query(sql)
-        if not data:
-            print("Error: Read-only access! Please Provide Valid Query")
         else:
-            output = ["-" * 30, " | ".join(columns), "-" * 30]
-            for row in data:
-                output.append(" | ".join(map(str, row)))
+            allowed_ids = get_allowed_project_ids(user)
+            print(f"\nWelcome, {user['username']} ({user['role']}).")
+            if user['role'] == 'pm':
+                print(f"Authorized Project IDs: {allowed_ids}")
+            else:
+                print("Authorized: FULL ACCESS")
 
-            output_str=  "\n".join(output)
-            # print("...Generating Response...")
+            while True:
+                query = input("\nAsk about alerts: ")
+                if query.lower() in ['logout']:
+                    break
+
+                print("...Thinking (Generating SQL)...")
+                sql = generate_sql_with_ai(query, allowed_ids)
+
+                # print("Query Generated:")
+                # print(sql)
+
+                columns, data = execute_query(sql)
+                if not data:
+                    print("Error: Read-only access! Please Provide Valid Query")
+                else:
+                    output = ["-" * 30, " | ".join(columns), "-" * 30]
+                    for row in data:
+                        output.append(" | ".join(map(str, row)))
+
+                    output_str=  "\n".join(output)
+                    # print("...Generating Response...")
 
 
-            final_response = generate_response_with_ai(query, output_str)
-            print("AI Response:")
-            print(final_response)
+                    final_response = generate_response_with_ai(query, output_str)
+                    print("AI Response:")
+                    print(final_response)
 
 
 if __name__ == "__main__":
